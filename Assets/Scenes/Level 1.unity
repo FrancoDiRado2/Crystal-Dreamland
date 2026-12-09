@@ -110910,6 +110910,37 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &920970080
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 920970081}
+  m_Layer: 0
+  m_Name: Spot_BossTurn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &920970081
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920970080}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.30039412, y: -0.56230086, z: -0.23029405, w: -0.73521817}
+  m_LocalPosition: {x: -1450.6096, y: 1.2814783, z: -24938.855}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1325476892}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &923005073
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -131929,6 +131960,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8055236393017254078, guid: 79eab08177a5ca24c9f31ce2381f82f5, type: 3}
   m_PrefabInstance: {fileID: 1137732209}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1139267475
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1139267476}
+  m_Layer: 0
+  m_Name: Spot_AmanTurn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1139267476
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1139267475}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.15364517, y: -0.4023275, z: -0.1959953, w: -0.8809719}
+  m_LocalPosition: {x: -1450.545, y: 1.26, z: -24939.945}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1325476892}
+  m_LocalEulerAnglesHint: {x: -25.367, y: 45.879, z: 14.203}
 --- !u!1001 &1140495061
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -159260,6 +159322,41 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3798606010872376595, guid: 030576dd78283a84c8d51b337f352df7, type: 3}
   m_PrefabInstance: {fileID: 1324438404}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1325476891
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1325476892}
+  m_Layer: 0
+  m_Name: CombatCameraSpots
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1325476892
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1325476891}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1495.752, y: 0.00001, z: 24962.164}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1584347990}
+  - {fileID: 1939883801}
+  - {fileID: 1139267476}
+  - {fileID: 920970081}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1326486741
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -187013,6 +187110,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8213598401107597103, guid: 42d2264faf40e96479de563869e1621b, type: 3}
   m_PrefabInstance: {fileID: 1578756785}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1584347989
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1584347990}
+  m_Layer: 0
+  m_Name: Spot_Intro
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1584347990
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1584347989}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.10378081, y: -0.8594459, z: 0.19287162, w: -0.46193376}
+  m_LocalPosition: {x: -1455.4376, y: 4.7231884, z: -24935.1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1325476892}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1584801259
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -221759,6 +221887,7 @@ GameObject:
   - component: {fileID: 1759654753}
   - component: {fileID: 1759654752}
   - component: {fileID: 1759654750}
+  - component: {fileID: 1759654754}
   m_Layer: 0
   m_Name: CombatCamera
   m_TagString: Untagged
@@ -221869,13 +221998,34 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1759654749}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.14997518, y: 0.1656742, z: -0.025474755, w: 0.97437704}
-  m_LocalPosition: {x: 45.54, y: 3.77, z: 20.19}
+  m_LocalRotation: {x: -0.13673207, y: -0.8337394, z: 0.23773684, w: -0.479233}
+  m_LocalPosition: {x: 42.332047, y: 4.9596496, z: 26.12443}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 17.5, y: 19.3, z: 0.003}
+  m_LocalEulerAnglesHint: {x: 29.04, y: 121.769, z: 0.011}
+--- !u!114 &1759654754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1759654749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f6468a8935acfb4f9abdebd0c50fa03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatCameraController
+  spotIntro: {fileID: 1584347990}
+  spotOverview: {fileID: 1939883801}
+  spotAmanTurn: {fileID: 1139267476}
+  spotBossTurn: {fileID: 920970081}
+  introSweepSpeed: 2.2
+  turnTransitionSpeed: 3.5
+  swayAmount: 0.06
+  swaySpeed: 1.2
+  fovReturnSpeed: 6
 --- !u!1001 &1760571428
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -224100,6 +224250,7 @@ MonoBehaviour:
   playerCombatSpot: {fileID: 2111915145}
   playerAnimator: {fileID: 1311457218}
   combatCamera: {fileID: 1759654749}
+  combatCameraController: {fileID: 1759654754}
   combatCanvas: {fileID: 601942947}
   groundTorch: {fileID: 1714183219}
   transitionScreen: {fileID: 896427483}
@@ -238635,6 +238786,37 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -3583078546030503033, guid: 664ebe1a21e9fc44a940407e5d15e72f, type: 3}
+--- !u!1 &1939883800
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1939883801}
+  m_Layer: 0
+  m_Name: Spot_Overview
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1939883801
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1939883800}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.13673097, y: -0.8337403, z: 0.23773551, w: -0.4792324}
+  m_LocalPosition: {x: -1453.4198, y: 4.959792, z: -24936.04}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1325476892}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1941905092
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -263430,7 +263612,7 @@ Transform:
   m_GameObject: {fileID: 2111915144}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.63209695, z: 0, w: 0.7748893}
-  m_LocalPosition: {x: 45.47, y: 1.62, z: 24.13}
+  m_LocalPosition: {x: 45.579, y: 1.62, z: 23.596}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -265638,6 +265820,7 @@ SceneRoots:
   - {fileID: 1926408631}
   - {fileID: 1794857378}
   - {fileID: 1759654753}
+  - {fileID: 1325476892}
   - {fileID: 601942951}
   - {fileID: 241668485}
   - {fileID: 2034142438}
