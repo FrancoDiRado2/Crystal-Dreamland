@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using System.Collections;
 
@@ -6,41 +7,59 @@ public class MainHUDView : MonoBehaviour
 {
     public static MainHUDView Instance;
 
-    private PlayerViewModel _playerVM; 
+    private PlayerViewModel _playerVM;
 
     [Header("Contenedor General de Juego")]
-    [SerializeField] private GameObject _hudGameplayPanel; 
+    [SerializeField] private GameObject _hudGameplayPanel;
 
     [Header("Cartel de Inicio (Centro)")]
-    [SerializeField] private GameObject _namePopupPanel; 
-    [SerializeField] private TMP_InputField _popupNameInput; 
+    [SerializeField] private GameObject _namePopupPanel;
+    [SerializeField] private TMP_InputField _popupNameInput;
 
     [Header("Panel Jugador (Arriba Izquierda)")]
-    [SerializeField] private TextMeshProUGUI _hudNameText; 
-    [SerializeField] private TextMeshProUGUI _nameShadow; 
+    [SerializeField] private TextMeshProUGUI _hudNameText;
+    [SerializeField] private TextMeshProUGUI _nameShadow;
 
-    [SerializeField] private TextMeshProUGUI _levelText; 
-    [SerializeField] private TextMeshProUGUI _levelShadow; 
+    [SerializeField] private TextMeshProUGUI _levelText;
+    [SerializeField] private TextMeshProUGUI _levelShadow;
 
-    [SerializeField] private TextMeshProUGUI _powerText; 
-    [SerializeField] private TextMeshProUGUI _powerShadow; 
+    [SerializeField] private TextMeshProUGUI _powerText;
+    [SerializeField] private TextMeshProUGUI _powerShadow;
 
-    [Header("Misiones")]
-    [SerializeField] private TextMeshProUGUI _crystalsText; 
-    [SerializeField] private TextMeshProUGUI _crystalCountShadow; 
+    [Header("Misiones (Cristal Progresivo)")]
+    [SerializeField] private Image _crystalFillImage;
+    [SerializeField] private RectTransform _crystalVisualRoot;
+    [SerializeField] private int _totalCrystalsRequired = 4;
+    [SerializeField] private TextMeshProUGUI _crystalsText;
+    [SerializeField] private TextMeshProUGUI _crystalCountShadow;
 
     [Header("Avisos en Pantalla")]
-    public TextMeshProUGUI warningText; 
+    public TextMeshProUGUI warningText;
 
-    [Header("Check Boss (Mecánica Original)")]
-    [SerializeField] private TextMeshProUGUI _bossCheckText; 
-    [SerializeField] private TextMeshProUGUI _bossCheckShadow; 
-    [SerializeField] private int _bossRequiredPower = 25; 
+    [Header("Check Boss (Portal Radial)")]
+    [SerializeField] private Image _portalFillImage;
+    [SerializeField] private Color _portalChargingColor = new Color(0.35f, 0.78f, 1f, 1f);
+    [SerializeField] private Color _portalReadyColor = new Color(1f, 0.85f, 0.3f, 1f);
+    [SerializeField] private TextMeshProUGUI _bossCheckText;
+    [SerializeField] private TextMeshProUGUI _bossCheckShadow;
+    [SerializeField] private int _basePower = 15;
+    [SerializeField] private int _bossRequiredPower = 25;
+
+    [Header("Controles Visuales (Antorcha y Movimiento)")]
+    [SerializeField] private Image _torchIconImage;
+    [SerializeField] private Color _torchOnColor = new Color(1f, 0.62f, 0.26f, 1f);
+    [SerializeField] private Color _torchOffColor = new Color(0.45f, 0.45f, 0.45f, 0.7f);
+    [SerializeField] private CanvasGroup _movementHintsGroup;
+    [SerializeField] private float _movementHintsVisibleSeconds = 7f;
 
     public bool HasSetPlayerName { get; private set; } = false;
 
-    // 🌟 NUEVO: Variable estática para recordar el nombre entre muertes
-    private static string _savedPlayerName = ""; 
+    private static string _savedPlayerName = "";
+
+    private Coroutine _warningCoroutine;
+    private Coroutine _crystalPulseCoroutine;
+    private Coroutine _movementFadeCoroutine;
+    private int _lastCrystalCount = -1;
 
     private void Awake()
     {
@@ -54,7 +73,7 @@ public class MainHUDView : MonoBehaviour
         _playerVM.OnCrystalsChanged += UpdateCrystalUI;
 
         UpdatePowerUI(_playerVM.GetCurrentPower());
-        UpdateCrystalUI(_playerVM.CrystalsCollected); 
+        UpdateCrystalUI(_playerVM.CrystalsCollected);
     }
 
     private void OnEnable()
@@ -64,7 +83,7 @@ public class MainHUDView : MonoBehaviour
 
     private void OnDisable()
     {
-        if (_playerVM != null) 
+        if (_playerVM != null)
         {
             _playerVM.OnPowerChanged -= UpdatePowerUI;
             _playerVM.OnCrystalsChanged -= UpdateCrystalUI;
@@ -74,43 +93,45 @@ public class MainHUDView : MonoBehaviour
 
     private void Start()
     {
-        if (_levelText != null) 
+        if (_levelText != null)
         {
-            _levelText.text = "Level: 1";
-            if (_levelShadow != null) _levelShadow.text = _levelText.text; 
+            _levelText.text = "LV 1";
+            if (_levelShadow != null) _levelShadow.text = _levelText.text;
         }
-        
+
         if (warningText != null) warningText.gameObject.SetActive(false);
 
-        // 🌟 NUEVO: Lógica para saltear el popup si ya tenemos el nombre
+        // Arranca con la antorcha en estado apagado (gris) hasta que el jugador la prenda
+        UpdateTorchUI(false);
+
         if (!string.IsNullOrEmpty(_savedPlayerName))
         {
-            // Ya jugó antes, seteamos el nombre guardado directamente
-            if (_hudNameText != null) 
+            if (_hudNameText != null)
             {
                 _hudNameText.text = _savedPlayerName;
-                if (_nameShadow != null) _nameShadow.text = _savedPlayerName; 
+                if (_nameShadow != null) _nameShadow.text = _savedPlayerName;
             }
 
             if (_namePopupPanel != null) _namePopupPanel.SetActive(false);
             if (_hudGameplayPanel != null) _hudGameplayPanel.SetActive(true);
 
             HasSetPlayerName = true;
-            Time.timeScale = 1f; 
+            Time.timeScale = 1f;
 
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+
+            StartMovementHintsFade();
         }
         else
         {
-            // Es la primera vez que entra al juego
             if (_hudGameplayPanel != null) _hudGameplayPanel.SetActive(false);
             if (_namePopupPanel != null) _namePopupPanel.SetActive(true);
-            
+
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            
-            Time.timeScale = 0f; 
+
+            Time.timeScale = 0f;
         }
     }
 
@@ -118,72 +139,160 @@ public class MainHUDView : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(playerName))
         {
-            // 🌟 NUEVO: Guardamos el nombre en la estática para la próxima
             _savedPlayerName = playerName;
 
-            if (_hudNameText != null) 
+            if (_hudNameText != null)
             {
                 _hudNameText.text = playerName;
-                if (_nameShadow != null) _nameShadow.text = _hudNameText.text; 
+                if (_nameShadow != null) _nameShadow.text = _hudNameText.text;
             }
 
             if (_namePopupPanel != null) _namePopupPanel.SetActive(false);
             if (_hudGameplayPanel != null) _hudGameplayPanel.SetActive(true);
-            
+
             HasSetPlayerName = true;
-            Time.timeScale = 1f; 
+            Time.timeScale = 1f;
 
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+
+            StartMovementHintsFade();
         }
     }
 
     private void UpdateCrystalUI(int currentCrystals)
     {
-        if (_crystalsText != null) 
+        float ratio = _totalCrystalsRequired > 0
+            ? Mathf.Clamp01((float)currentCrystals / _totalCrystalsRequired)
+            : 1f;
+
+        if (_crystalFillImage != null)
         {
-            _crystalsText.text = $"{currentCrystals}/4 Crystals";
-            if (_crystalCountShadow != null) _crystalCountShadow.text = _crystalsText.text; 
+            _crystalFillImage.fillAmount = ratio;
+        }
+
+        if (_crystalsText != null)
+        {
+            _crystalsText.text = $"{currentCrystals}/{_totalCrystalsRequired}";
+            if (_crystalCountShadow != null) _crystalCountShadow.text = _crystalsText.text;
+        }
+
+        if (_lastCrystalCount >= 0 && currentCrystals > _lastCrystalCount && _crystalVisualRoot != null)
+        {
+            if (_crystalPulseCoroutine != null) StopCoroutine(_crystalPulseCoroutine);
+            _crystalPulseCoroutine = StartCoroutine(PulseCrystalRoutine());
+        }
+
+        _lastCrystalCount = currentCrystals;
+    }
+
+private void UpdatePowerUI(int currentPower)
+{
+    if (_powerText != null)
+    {
+        _powerText.text = currentPower.ToString();
+        if (_powerShadow != null) _powerShadow.text = _powerText.text;
+    }
+
+    float denominator = _bossRequiredPower - _basePower;
+    float ratio = denominator > 0f
+        ? Mathf.Clamp01(Mathf.InverseLerp(_basePower, _bossRequiredPower, currentPower))
+        : 1f;
+
+    int percentage = Mathf.RoundToInt(ratio * 100f);
+    bool isReady = currentPower >= _bossRequiredPower;
+
+    if (_portalFillImage != null)
+    {
+        _portalFillImage.fillAmount = ratio;
+        _portalFillImage.color = isReady ? _portalReadyColor : _portalChargingColor;
+    }
+
+    if (_bossCheckText != null)
+    {
+        _bossCheckText.text = isReady ? "100%" : $"{percentage}%";
+        _bossCheckText.color = isReady ? _portalReadyColor : Color.white;
+        if (_bossCheckShadow != null) _bossCheckShadow.text = _bossCheckText.text;
+    }
+}
+    public void UpdateTorchUI(bool isActive)
+    {
+        if (_torchIconImage != null)
+        {
+            _torchIconImage.color = isActive ? _torchOnColor : _torchOffColor;
         }
     }
 
-    private void UpdatePowerUI(int currentPower)
+    private void StartMovementHintsFade()
     {
-        if (_powerText != null) 
+        if (_movementHintsGroup == null) return;
+
+        if (_movementFadeCoroutine != null) StopCoroutine(_movementFadeCoroutine);
+        _movementFadeCoroutine = StartCoroutine(FadeOutMovementHintsRoutine());
+    }
+
+    private IEnumerator FadeOutMovementHintsRoutine()
+    {
+        _movementHintsGroup.gameObject.SetActive(true);
+        _movementHintsGroup.alpha = 1f;
+
+        yield return new WaitForSeconds(_movementHintsVisibleSeconds);
+
+        float duration = 1.2f;
+        float t = 0f;
+        while (t < duration && _movementHintsGroup != null)
         {
-            _powerText.text = $"Power: {currentPower}";
-            if (_powerShadow != null) _powerShadow.text = _powerText.text; 
+            t += Time.deltaTime;
+            _movementHintsGroup.alpha = Mathf.Lerp(1f, 0f, t / duration);
+            yield return null;
         }
-        
-        if (_bossCheckText != null)
+
+        if (_movementHintsGroup != null)
         {
-            if (currentPower >= _bossRequiredPower)
-            {
-                _bossCheckText.text = "Portal: Ready";
-            }
-            else
-            {
-                _bossCheckText.text = $"Portal: {currentPower}/{_bossRequiredPower}";
-            }
-            
-            if (_bossCheckShadow != null) _bossCheckShadow.text = _bossCheckText.text; 
+            _movementHintsGroup.alpha = 0f;
+            _movementHintsGroup.gameObject.SetActive(false);
         }
+    }
+
+    private IEnumerator PulseCrystalRoutine()
+    {
+        Vector3 baseScale = Vector3.one;
+        Vector3 peakScale = Vector3.one * 1.25f;
+        float halfDuration = 0.14f;
+
+        float t = 0f;
+        while (t < halfDuration)
+        {
+            t += Time.deltaTime;
+            _crystalVisualRoot.localScale = Vector3.Lerp(baseScale, peakScale, t / halfDuration);
+            yield return null;
+        }
+
+        t = 0f;
+        while (t < halfDuration)
+        {
+            t += Time.deltaTime;
+            _crystalVisualRoot.localScale = Vector3.Lerp(peakScale, baseScale, t / halfDuration);
+            yield return null;
+        }
+
+        _crystalVisualRoot.localScale = baseScale;
     }
 
     public void ShowWarning(string mensaje)
     {
         if (warningText != null)
         {
-            StopAllCoroutines(); 
-            StartCoroutine(CartelRoutine(mensaje));
+            if (_warningCoroutine != null) StopCoroutine(_warningCoroutine);
+            _warningCoroutine = StartCoroutine(CartelRoutine(mensaje));
         }
     }
 
     private IEnumerator CartelRoutine(string mensaje)
     {
         warningText.text = mensaje;
-        warningText.gameObject.SetActive(true); 
-        yield return new WaitForSeconds(2f); 
-        warningText.gameObject.SetActive(false); 
+        warningText.gameObject.SetActive(true);
+        yield return new WaitForSeconds(2f);
+        warningText.gameObject.SetActive(false);
     }
 }

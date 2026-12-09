@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections; 
+using System.Collections;
 
 [RequireComponent(typeof(Animator), typeof(CharacterController))]
 public class PlayerView : MonoBehaviour
@@ -8,7 +8,7 @@ public class PlayerView : MonoBehaviour
     [Header("UI Reference")]
     [SerializeField] private MainHUDView _hudView;
 
-    public PlayerViewModel ViewModel => _viewModel; 
+    public PlayerViewModel ViewModel => _viewModel;
     private PlayerViewModel _viewModel;
 
     private Animator _animator;
@@ -17,8 +17,8 @@ public class PlayerView : MonoBehaviour
     private Vector3 _velocity;
     private Vector3 _horizontalMove;
     private bool _isGrounded;
-    private bool _wasGrounded; 
-    
+    private bool _wasGrounded;
+
     [Header("Sonidos de Combate")]
     public AudioSource audioSource;
     public AudioClip attackSound;
@@ -27,22 +27,22 @@ public class PlayerView : MonoBehaviour
     public AudioClip healSound;
 
     [Header("Sonidos de Exploración")]
-    public AudioClip stepSound;    
-    public AudioClip landSound;    
+    public AudioClip stepSound;
+    public AudioClip landSound;
 
     [Header("Volumen de Exploración")]
-    [Range(0f, 1f)] public float stepBaseVolume = 0.05f; 
-    [Range(0f, 1f)] public float landBaseVolume = 0.2f;  
+    [Range(0f, 1f)] public float stepBaseVolume = 0.05f;
+    [Range(0f, 1f)] public float landBaseVolume = 0.2f;
 
     [Header("Efectos Visuales")]
-    public Light hitLight; 
+    public Light hitLight;
 
     [Header("Equipamiento")]
     public GameObject torchObject;
 
     private float _footstepTimer = 0f;
-    [SerializeField] private float _walkStepInterval = 0.45f;   
-    [SerializeField] private float _sprintStepInterval = 0.3f;  
+    [SerializeField] private float _walkStepInterval = 0.45f;
+    [SerializeField] private float _sprintStepInterval = 0.3f;
 
     public void Initialize(PlayerViewModel viewModel)
     {
@@ -58,12 +58,12 @@ public class PlayerView : MonoBehaviour
 
     private void Update()
     {
-        if (_viewModel == null) return; 
+        if (_viewModel == null) return;
 
         if (_hudView != null && !_hudView.HasSetPlayerName)
         {
             UpdateMoveAnimation(0f);
-            return; 
+            return;
         }
 
         _wasGrounded = _isGrounded;
@@ -85,7 +85,7 @@ public class PlayerView : MonoBehaviour
             if (Keyboard.current.sKey.isPressed) inputVector.y -= 1;
             if (Keyboard.current.dKey.isPressed) inputVector.x += 1;
             if (Keyboard.current.aKey.isPressed) inputVector.x -= 1;
-            
+
             if (Keyboard.current.tKey.wasPressedThisFrame)
             {
                 ToggleTorch();
@@ -99,7 +99,7 @@ public class PlayerView : MonoBehaviour
             _footstepTimer -= Time.deltaTime;
             if (_footstepTimer <= 0f)
             {
-                PlayFootstepAudio(); 
+                PlayFootstepAudio();
                 _footstepTimer = isSprinting ? _sprintStepInterval : _walkStepInterval;
             }
         }
@@ -130,10 +130,12 @@ public class PlayerView : MonoBehaviour
             {
                 _animator.SetBool("HasTorch", isTorchActive);
             }
+
+            NotifyTorchUI(isTorchActive);
         }
     }
 
-    // 🌟 NUEVO: Funciones para que el CombatManager controle la antorcha
+    // 🌟 Funciones para que el CombatManager controle la antorcha
     public bool IsTorchActive => torchObject != null && torchObject.activeSelf;
 
     public void ForceTorchState(bool isActive)
@@ -142,7 +144,14 @@ public class PlayerView : MonoBehaviour
         {
             torchObject.SetActive(isActive);
             if (_animator != null) _animator.SetBool("HasTorch", isActive);
+            NotifyTorchUI(isActive);
         }
+    }
+
+    private void NotifyTorchUI(bool isActive)
+    {
+        MainHUDView hud = _hudView != null ? _hudView : MainHUDView.Instance;
+        if (hud != null) hud.UpdateTorchUI(isActive);
     }
     // -------------------------------------------------------------
 
@@ -159,11 +168,11 @@ public class PlayerView : MonoBehaviour
             forward.Normalize(); right.Normalize();
 
             Vector3 moveDir = forward * input.y + right * input.x;
-            
+
             float targetSpeed = isSprinting ? _viewModel.SprintSpeed : _viewModel.WalkSpeed;
             _horizontalMove = moveDir * targetSpeed;
 
-            float animMultiplier = targetSpeed / _viewModel.WalkSpeed; 
+            float animMultiplier = targetSpeed / _viewModel.WalkSpeed;
             UpdateMoveAnimation(input.magnitude * animMultiplier);
 
             if (Camera.main.name != "FirstPersonCamera")
@@ -200,33 +209,33 @@ public class PlayerView : MonoBehaviour
         transform.rotation = targetTransform.rotation;
         if (_controller != null) _controller.enabled = true;
     }
-    
+
     public void PlayAttackAnimation()
     {
         if (_animator != null) _animator.SetTrigger("Attack");
-        if (audioSource != null && attackSound != null) audioSource.PlayOneShot(attackSound); 
+        if (audioSource != null && attackSound != null) audioSource.PlayOneShot(attackSound);
     }
 
     private void PlayFlinchAnimation()
     {
         if (_animator != null) _animator.SetTrigger("Flinch");
-        if (audioSource != null && hitSound != null) audioSource.PlayOneShot(hitSound); 
+        if (audioSource != null && hitSound != null) audioSource.PlayOneShot(hitSound);
         StartCoroutine(FlashLightRoutine());
     }
 
     public void PlayDeathAnimation()
     {
-        if (audioSource != null && deathSound != null) audioSource.PlayOneShot(deathSound); 
+        if (audioSource != null && deathSound != null) audioSource.PlayOneShot(deathSound);
     }
 
     public void PlayHealSound()
     {
-        if (audioSource != null && healSound != null) audioSource.PlayOneShot(healSound); 
+        if (audioSource != null && healSound != null) audioSource.PlayOneShot(healSound);
     }
 
     private void PlayFootstepAudio()
     {
-        if (audioSource != null && stepSound != null) 
+        if (audioSource != null && stepSound != null)
         {
             float finalVolume = stepBaseVolume + Random.Range(0f, 0.02f);
             audioSource.PlayOneShot(stepSound, finalVolume);
@@ -235,7 +244,7 @@ public class PlayerView : MonoBehaviour
 
     public void PlayLandSound()
     {
-        if (audioSource != null && landSound != null) 
+        if (audioSource != null && landSound != null)
         {
             audioSource.PlayOneShot(landSound, landBaseVolume);
         }
@@ -245,19 +254,19 @@ public class PlayerView : MonoBehaviour
     {
         if (hitLight == null) yield break;
 
-        hitLight.gameObject.SetActive(true); 
+        hitLight.gameObject.SetActive(true);
         float startIntensity = hitLight.intensity;
         float t = 0f;
-        
+
         while (t < 0.15f)
         {
             t += Time.deltaTime;
             hitLight.intensity = Mathf.Lerp(startIntensity, 0f, t / 0.15f);
             yield return null;
         }
-        
-        hitLight.gameObject.SetActive(false); 
-        hitLight.intensity = startIntensity; 
+
+        hitLight.gameObject.SetActive(false);
+        hitLight.intensity = startIntensity;
     }
 
     private void OnDestroy()
