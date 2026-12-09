@@ -3,61 +3,83 @@ using UnityEngine.UI;
 using System.Collections;
 using UnityEngine.InputSystem;
 using TMPro;
-using UnityEngine.Video; 
+using UnityEngine.Video;
 
 public class StoryboardCinematic : MonoBehaviour
 {
     [Header("Contenedores Principales")]
     public GameObject cinematicCanvas;
-    public GameObject mainMenuContainer; 
+    public GameObject mainMenuContainer;
 
     [Header("Elementos de la Cinemática")]
-    public GameObject blackBackground; 
-    public Image storyboardDisplay; 
-    public Image fadeCurtain; 
-    public TextMeshProUGUI subtitleText; 
+    public GameObject blackBackground;
+    public Image storyboardDisplay;
+    public Image fadeCurtain;
+    public TextMeshProUGUI subtitleText;
 
     [Header("Secuencia (Imágenes, Audios y Textos)")]
-    public Sprite[] storyboardPanels; 
-    public AudioClip[] narratorClips; 
-    
-    [TextArea(2, 5)] 
-    public string[] subtitles; 
+    public Sprite[] storyboardPanels;
+    public AudioClip[] narratorClips;
 
-    [Header("Audio Source")]
+    [TextArea(2, 5)]
+    public string[] subtitles;
+
+    [Header("Audio Source (Narrador)")]
     public AudioSource narratorSource;
 
+    [Header("Música (Transición Suave al Menú)")]
+    [Tooltip("AudioSource con la música melancólica (afuera de cinematicCanvas).")]
+    public AudioSource cinematicMusicSource;
+    [Tooltip("AudioSource con la música épica del menú (Loop activado, Play On Awake desactivado).")]
+    public AudioSource menuMusicSource;
+    [Tooltip("Espera opcional antes de empezar a apagar la música de la cinemática (0 = arranca al instante con la transición).")]
+    public float delayInMenuBeforeFade = 0f;
+    [Tooltip("Segundos que tarda en apagarse lentamente la música de la cinemática.")]
+    public float cinematicFadeOutDuration = 3.5f;
+    [Tooltip("Espera opcional antes de que empiece a subir la música nueva (0 = se cruzan desde el principio).")]
+    public float menuFadeInDelay = 0f;
+    [Tooltip("Segundos que tarda en subir lentamente la música nueva.")]
+    public float menuFadeInDuration = 3.5f;
+
     [Header("Efecto Papiro Quemado")]
-    public Material burnMaterial; 
+    public Material burnMaterial;
     public float burnDuration = 2.5f;
 
     [Header("Tiempos y Zoom")]
-    public float fadeDuration = 2.0f; 
-    public float minDisplayDuration = 3.5f; 
-    public float zoomAmount = 1.08f; 
+    public float fadeDuration = 2.0f;
+    public float minDisplayDuration = 3.5f;
+    public float zoomAmount = 1.08f;
 
     [Header("Efecto del Humo (Video Separado)")]
     [Tooltip("El VideoPlayer que tiene SOLAMENTE el humo.")]
-    public VideoPlayer smokeVideoPlayer; 
+    public VideoPlayer smokeVideoPlayer;
     [Tooltip("Segundo exacto donde hace el 'soplo' épico (Ej: 4.5)")]
-    public double smokeStartTime = 0f; 
+    public double smokeStartTime = 0f;
     [Tooltip("Cuántos segundos ANTES de terminar el fuego arranca el humo")]
     public float smokeEarlyStart = 0.5f;
 
     [Header("Efecto 'Soplo' de Botones")]
-    public CanvasGroup menuButtonsGroup; 
-    public float buttonFadeDelay = 0.5f; 
-    public float buttonFadeDuration = 1.0f; 
+    public CanvasGroup menuButtonsGroup;
+    public float buttonFadeDelay = 0.5f;
+    public float buttonFadeDuration = 1.0f;
 
     private Coroutine cinematicCoroutine;
     private bool buttonsDone = false;
     private bool isSkipping = false;
+    private bool musicTransitionStarted = false;
+    private float targetMenuMusicVolume = 1f;
 
     private void Start()
     {
-        // 🌟 NUEVO: Ocultamos el cursor al arrancar la peli
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
+
+        if (menuMusicSource != null)
+        {
+            targetMenuMusicVolume = menuMusicSource.volume;
+            menuMusicSource.volume = 0f;
+            menuMusicSource.Stop();
+        }
 
         if (storyboardDisplay != null) storyboardDisplay.gameObject.SetActive(true);
         if (fadeCurtain != null) fadeCurtain.gameObject.SetActive(true);
@@ -75,7 +97,7 @@ public class StoryboardCinematic : MonoBehaviour
         SetCurtainAlpha(1f);
         if (subtitleText != null) subtitleText.text = "";
 
-        storyboardDisplay.material = null; 
+        storyboardDisplay.material = null;
         if (burnMaterial != null) burnMaterial.SetFloat("_BurnAmount", 0f);
 
         cinematicCoroutine = StartCoroutine(PlaySequence());
@@ -102,9 +124,9 @@ public class StoryboardCinematic : MonoBehaviour
         {
             SetCurtainAlpha(1f);
             storyboardDisplay.sprite = storyboardPanels[i];
-            storyboardDisplay.transform.localScale = Vector3.one; 
+            storyboardDisplay.transform.localScale = Vector3.one;
 
-            float waitTime = minDisplayDuration; 
+            float waitTime = minDisplayDuration;
             if (narratorClips.Length > i && narratorClips[i] != null && narratorSource != null)
             {
                 waitTime = Mathf.Max(minDisplayDuration, narratorClips[i].length + 0.5f);
@@ -112,7 +134,7 @@ public class StoryboardCinematic : MonoBehaviour
 
             bool isLastPanel = (i == storyboardPanels.Length - 1);
             float currentOutDuration = (isLastPanel && burnMaterial != null) ? burnDuration : fadeDuration;
-            
+
             float totalSlideDuration = fadeDuration + waitTime + currentOutDuration;
             StartCoroutine(ZoomImage(totalSlideDuration));
 
@@ -134,6 +156,9 @@ public class StoryboardCinematic : MonoBehaviour
             {
                 if (mainMenuContainer != null) mainMenuContainer.SetActive(true);
                 if (blackBackground != null) blackBackground.SetActive(false);
+
+                // Arrancamos el crossfade musical en el instante exacto en que se empieza a revelar el menú
+                StartSmoothMusicTransition();
 
                 if (smokeVideoPlayer != null) smokeVideoPlayer.Prepare();
 
@@ -169,7 +194,7 @@ public class StoryboardCinematic : MonoBehaviour
                 menuButtonsGroup.alpha = Mathf.Lerp(0f, 1f, t / buttonFadeDuration);
                 yield return null;
             }
-            
+
             menuButtonsGroup.alpha = 1f;
             menuButtonsGroup.interactable = true;
             menuButtonsGroup.blocksRaycasts = true;
@@ -196,7 +221,7 @@ public class StoryboardCinematic : MonoBehaviour
         storyboardDisplay.material = burnMaterial;
         float t = 0f;
         bool elementsPreloaded = false;
-        
+
         float timeToStartElements = Mathf.Max(0f, duration - smokeEarlyStart);
 
         while (t < duration)
@@ -205,9 +230,9 @@ public class StoryboardCinematic : MonoBehaviour
 
             if (!elementsPreloaded && t >= timeToStartElements)
             {
-                if (smokeVideoPlayer != null && !isSkipping) 
+                if (smokeVideoPlayer != null && !isSkipping)
                 {
-                    smokeVideoPlayer.time = smokeStartTime; 
+                    smokeVideoPlayer.time = smokeStartTime;
                     smokeVideoPlayer.Play();
                 }
                 StartCoroutine(FadeInButtonsRoutine());
@@ -215,15 +240,15 @@ public class StoryboardCinematic : MonoBehaviour
             }
 
             float burnValue = Mathf.Lerp(0f, 1f, t / duration);
-            burnMaterial.SetFloat("_BurnAmount", burnValue); 
+            burnMaterial.SetFloat("_BurnAmount", burnValue);
             yield return null;
         }
-        
+
         burnMaterial.SetFloat("_BurnAmount", 1f);
-        
-        if (!elementsPreloaded) 
+
+        if (!elementsPreloaded)
         {
-            if (smokeVideoPlayer != null && !isSkipping) 
+            if (smokeVideoPlayer != null && !isSkipping)
             {
                 smokeVideoPlayer.time = smokeStartTime;
                 smokeVideoPlayer.Play();
@@ -238,7 +263,7 @@ public class StoryboardCinematic : MonoBehaviour
 
         float t = 0f;
         Color color = fadeCurtain.color;
-        
+
         while (t < duration)
         {
             t += Time.deltaTime;
@@ -246,7 +271,7 @@ public class StoryboardCinematic : MonoBehaviour
             fadeCurtain.color = color;
             yield return null;
         }
-        
+
         color.a = endAlpha;
         fadeCurtain.color = color;
     }
@@ -263,23 +288,30 @@ public class StoryboardCinematic : MonoBehaviour
 
     private void SkipCinematic()
     {
-        if (isSkipping) return; 
+        if (isSkipping) return;
         isSkipping = true;
 
-        StopAllCoroutines(); 
+        StopAllCoroutines();
         if (narratorSource != null) narratorSource.Stop();
         if (subtitleText != null) subtitleText.text = "";
-        
+
         EndCinematic();
     }
 
     private void EndCinematic()
     {
-        // 🌟 NUEVO: Liberamos la manito medieval cuando termina todo
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        storyboardDisplay.material = null; 
+        if (cinematicMusicSource != null && cinematicCanvas != null)
+        {
+            if (cinematicMusicSource.transform.IsChildOf(cinematicCanvas.transform))
+            {
+                cinematicMusicSource.transform.SetParent(null);
+            }
+        }
+
+        storyboardDisplay.material = null;
         if (burnMaterial != null) burnMaterial.SetFloat("_BurnAmount", 0f);
 
         if (storyboardDisplay != null) storyboardDisplay.gameObject.SetActive(false);
@@ -288,21 +320,163 @@ public class StoryboardCinematic : MonoBehaviour
         if (cinematicCanvas != null) cinematicCanvas.SetActive(false);
 
         if (mainMenuContainer != null) mainMenuContainer.SetActive(true);
-        
-        if (smokeVideoPlayer != null) 
+
+        if (smokeVideoPlayer != null)
         {
             if (isSkipping)
             {
-                smokeVideoPlayer.time = 0f; 
+                smokeVideoPlayer.time = 0f;
             }
             smokeVideoPlayer.Play();
         }
 
         if (menuButtonsGroup != null)
         {
-            menuButtonsGroup.alpha = 1f; 
+            menuButtonsGroup.alpha = 1f;
             menuButtonsGroup.interactable = true;
             menuButtonsGroup.blocksRaycasts = true;
+        }
+
+        // Si se skipeó (o no había burnMaterial), dispara el crossfade ahora
+        StartSmoothMusicTransition();
+    }
+
+    private void StartSmoothMusicTransition()
+    {
+        if (musicTransitionStarted) return;
+        musicTransitionStarted = true;
+
+        GameObject runnerObj = new GameObject("MusicTransitionRunner");
+        MusicFadeRunner runner = runnerObj.AddComponent<MusicFadeRunner>();
+
+        float initialDelay = isSkipping ? 0f : delayInMenuBeforeFade;
+        float fadeOut = isSkipping ? Mathf.Min(cinematicFadeOutDuration, 2.0f) : cinematicFadeOutDuration;
+        float fadeInDelay = isSkipping ? 0f : menuFadeInDelay;
+        float fadeIn = isSkipping ? Mathf.Min(menuFadeInDuration, 2.0f) : menuFadeInDuration;
+
+        runner.Begin(
+            cinematicMusicSource,
+            menuMusicSource,
+            targetMenuMusicVolume,
+            initialDelay,
+            fadeOut,
+            fadeInDelay,
+            fadeIn
+        );
+    }
+}
+
+public class MusicFadeRunner : MonoBehaviour
+{
+    public void Begin(
+        AudioSource fadeOutSource,
+        AudioSource fadeInSource,
+        float targetInVolume,
+        float initialDelay,
+        float fadeOutDuration,
+        float fadeInDelay,
+        float fadeInDuration)
+    {
+        StartCoroutine(TransitionRoutine(
+            fadeOutSource,
+            fadeInSource,
+            targetInVolume,
+            initialDelay,
+            fadeOutDuration,
+            fadeInDelay,
+            fadeInDuration
+        ));
+    }
+
+    private IEnumerator TransitionRoutine(
+        AudioSource fadeOutSource,
+        AudioSource fadeInSource,
+        float targetInVolume,
+        float initialDelay,
+        float fadeOutDuration,
+        float fadeInDelay,
+        float fadeInDuration)
+    {
+        if (initialDelay > 0f)
+        {
+            yield return new WaitForSecondsRealtime(initialDelay);
+        }
+
+        Coroutine outCo = null;
+        if (fadeOutSource != null && fadeOutSource.isPlaying)
+        {
+            outCo = StartCoroutine(FadeOutRoutine(fadeOutSource, fadeOutDuration));
+        }
+
+        if (fadeInDelay > 0f)
+        {
+            yield return new WaitForSecondsRealtime(fadeInDelay);
+        }
+
+        Coroutine inCo = null;
+        if (fadeInSource != null)
+        {
+            inCo = StartCoroutine(FadeInRoutine(fadeInSource, targetInVolume, fadeInDuration));
+        }
+
+        if (outCo != null) yield return outCo;
+        if (inCo != null) yield return inCo;
+
+        Destroy(gameObject);
+    }
+
+    private IEnumerator FadeOutRoutine(AudioSource source, float duration)
+    {
+        float startVolume = source.volume;
+        if (duration <= 0f)
+        {
+            source.volume = 0f;
+            source.Stop();
+            yield break;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < duration && source != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            source.volume = Mathf.SmoothStep(startVolume, 0f, t);
+            yield return null;
+        }
+
+        if (source != null)
+        {
+            source.volume = 0f;
+            source.Stop();
+        }
+    }
+
+    private IEnumerator FadeInRoutine(AudioSource source, float targetVolume, float duration)
+    {
+        source.volume = 0f;
+        if (!source.isPlaying)
+        {
+            source.Play();
+        }
+
+        if (duration <= 0f)
+        {
+            source.volume = targetVolume;
+            yield break;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < duration && source != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            source.volume = Mathf.SmoothStep(0f, targetVolume, t);
+            yield return null;
+        }
+
+        if (source != null)
+        {
+            source.volume = targetVolume;
         }
     }
 }
