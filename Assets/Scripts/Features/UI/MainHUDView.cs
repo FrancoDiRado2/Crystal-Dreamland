@@ -38,12 +38,23 @@ public class MainHUDView : MonoBehaviour
 
     [Header("Check Boss (Portal Radial)")]
     [SerializeField] private Image _portalFillImage;
+    [SerializeField] private RectTransform _portalIconTransform;
     [SerializeField] private Color _portalChargingColor = new Color(0.35f, 0.78f, 1f, 1f);
     [SerializeField] private Color _portalReadyColor = new Color(1f, 0.85f, 0.3f, 1f);
     [SerializeField] private TextMeshProUGUI _bossCheckText;
     [SerializeField] private TextMeshProUGUI _bossCheckShadow;
     [SerializeField] private int _basePower = 15;
     [SerializeField] private int _bossRequiredPower = 25;
+
+    [Header("Feedback Portal al 100%")]
+    [SerializeField] private Image _portalGlowImage;
+    [SerializeField] private float _portalPulseSpeed = 3.2f;
+    [SerializeField] private float _portalPulseAmount = 0.05f;
+    [SerializeField] private float _portalSweepSpeed = 1.1f;
+    [SerializeField] private float _portalSweepPause = 0.2f;
+    [SerializeField] private AudioSource _uiAudioSource;
+    [SerializeField] private AudioClip _portalReadySfx;
+    [Range(0f, 1f)] [SerializeField] private float _portalReadyVolume = 0.45f;
 
     [Header("Controles Visuales (Antorcha y Movimiento)")]
     [SerializeField] private Image _torchIconImage;
@@ -61,9 +72,34 @@ public class MainHUDView : MonoBehaviour
     private Coroutine _movementFadeCoroutine;
     private int _lastCrystalCount = -1;
 
+    private bool _isPortalReady = false;
+    private bool _hasPlayedPortalReadySfx = false;
+    private bool _hasInitializedPower = false;
+    private Vector3 _portalIconBaseScale = Vector3.one;
+    private float _portalReadyTimer = 0f;
+
     private void Awake()
     {
         if (Instance == null) Instance = this;
+
+        if (_portalIconTransform != null)
+            _portalIconBaseScale = _portalIconTransform.localScale;
+
+        SetupPortalGlowImage();
+        if (_portalGlowImage != null && !_isPortalReady)
+            _portalGlowImage.gameObject.SetActive(false);
+    }
+
+    private void SetupPortalGlowImage()
+    {
+        if (_portalGlowImage == null) return;
+
+        _portalGlowImage.rectTransform.localRotation = Quaternion.identity;
+        _portalGlowImage.type = Image.Type.Filled;
+        _portalGlowImage.fillMethod = Image.FillMethod.Radial360;
+        _portalGlowImage.fillOrigin = (int)Image.Origin360.Top;
+        _portalGlowImage.fillClockwise = true;
+        _portalGlowImage.fillAmount = 0f;
     }
 
     public void Initialize(PlayerViewModel playerVM)
@@ -83,12 +119,16 @@ public class MainHUDView : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_popupNameInput != null) _popupNameInput.onEndEdit.RemoveAllListeners();
+    }
+
+    private void OnDestroy()
+    {
         if (_playerVM != null)
         {
             _playerVM.OnPowerChanged -= UpdatePowerUI;
             _playerVM.OnCrystalsChanged -= UpdateCrystalUI;
         }
-        if (_popupNameInput != null) _popupNameInput.onEndEdit.RemoveAllListeners();
     }
 
     private void Start()
@@ -101,7 +141,6 @@ public class MainHUDView : MonoBehaviour
 
         if (warningText != null) warningText.gameObject.SetActive(false);
 
-        // Arranca con la antorcha en estado apagado (gris) hasta que el jugador la prenda
         UpdateTorchUI(false);
 
         if (!string.IsNullOrEmpty(_savedPlayerName))
@@ -132,6 +171,43 @@ public class MainHUDView : MonoBehaviour
             Cursor.visible = true;
 
             Time.timeScale = 0f;
+        }
+    }
+
+    private void Update()
+    {
+        if (!_isPortalReady) return;
+
+        _portalReadyTimer += Time.deltaTime;
+
+        // Pulso sutil opcional (dejá Portal Icon Transform vacío si no lo querés)
+        if (_portalIconTransform != null)
+        {
+            float pulse = 1f + Mathf.Sin(_portalReadyTimer * _portalPulseSpeed) * _portalPulseAmount;
+            _portalIconTransform.localScale = _portalIconBaseScale * pulse;
+        }
+
+        // Barrido de brillo por la silueta exacta sin rotar la imagen
+        if (_portalGlowImage != null)
+        {
+            float speed = Mathf.Max(0.1f, _portalSweepSpeed);
+            float totalCycle = 2f + Mathf.Max(0f, _portalSweepPause);
+            float cycle = (_portalReadyTimer * speed) % totalCycle;
+
+            if (cycle < 1f)
+            {
+                _portalGlowImage.fillClockwise = true;
+                _portalGlowImage.fillAmount = Mathf.SmoothStep(0f, 1f, cycle);
+            }
+            else if (cycle < 2f)
+            {
+                _portalGlowImage.fillClockwise = false;
+                _portalGlowImage.fillAmount = Mathf.SmoothStep(1f, 0f, cycle - 1f);
+            }
+            else
+            {
+                _portalGlowImage.fillAmount = 0f;
+            }
         }
     }
 
@@ -186,35 +262,83 @@ public class MainHUDView : MonoBehaviour
         _lastCrystalCount = currentCrystals;
     }
 
-private void UpdatePowerUI(int currentPower)
-{
-    if (_powerText != null)
+    private void UpdatePowerUI(int currentPower)
     {
-        _powerText.text = currentPower.ToString();
-        if (_powerShadow != null) _powerShadow.text = _powerText.text;
+        if (_powerText != null)
+        {
+            _powerText.text = currentPower.ToString();
+            if (_powerShadow != null) _powerShadow.text = _powerText.text;
+        }
+
+        float denominator = _bossRequiredPower - _basePower;
+        float ratio = denominator > 0f
+            ? Mathf.Clamp01(Mathf.InverseLerp(_basePower, _bossRequiredPower, currentPower))
+            : 1f;
+
+        int percentage = Mathf.RoundToInt(ratio * 100f);
+        bool isReady = currentPower >= _bossRequiredPower;
+
+        if (_portalFillImage != null)
+        {
+            _portalFillImage.fillAmount = ratio;
+            _portalFillImage.color = isReady ? _portalReadyColor : _portalChargingColor;
+        }
+
+        if (_bossCheckText != null)
+        {
+            _bossCheckText.text = isReady ? "100%" : $"{percentage}%";
+            _bossCheckText.color = isReady ? _portalReadyColor : Color.white;
+            if (_bossCheckShadow != null) _bossCheckShadow.text = _bossCheckText.text;
+        }
+
+        bool wasReady = _isPortalReady;
+        _isPortalReady = isReady;
+
+        if (_portalGlowImage != null)
+        {
+            if (isReady && !wasReady)
+            {
+                SetupPortalGlowImage();
+            }
+            _portalGlowImage.gameObject.SetActive(isReady);
+        }
+
+        if (isReady && !wasReady)
+        {
+            _portalReadyTimer = 0f;
+
+            if (_hasInitializedPower && !_hasPlayedPortalReadySfx)
+            {
+                _hasPlayedPortalReadySfx = true;
+                PlayPortalReadySound();
+            }
+        }
+        else if (!isReady && _portalIconTransform != null)
+        {
+            _portalIconTransform.localScale = _portalIconBaseScale;
+        }
+
+        _hasInitializedPower = true;
     }
 
-    float denominator = _bossRequiredPower - _basePower;
-    float ratio = denominator > 0f
-        ? Mathf.Clamp01(Mathf.InverseLerp(_basePower, _bossRequiredPower, currentPower))
-        : 1f;
-
-    int percentage = Mathf.RoundToInt(ratio * 100f);
-    bool isReady = currentPower >= _bossRequiredPower;
-
-    if (_portalFillImage != null)
+    private void PlayPortalReadySound()
     {
-        _portalFillImage.fillAmount = ratio;
-        _portalFillImage.color = isReady ? _portalReadyColor : _portalChargingColor;
+        if (_portalReadySfx == null) return;
+
+        if (_uiAudioSource == null)
+        {
+            _uiAudioSource = GetComponent<AudioSource>();
+            if (_uiAudioSource == null)
+            {
+                _uiAudioSource = gameObject.AddComponent<AudioSource>();
+                _uiAudioSource.playOnAwake = false;
+                _uiAudioSource.spatialBlend = 0f;
+            }
+        }
+
+        _uiAudioSource.PlayOneShot(_portalReadySfx, _portalReadyVolume);
     }
 
-    if (_bossCheckText != null)
-    {
-        _bossCheckText.text = isReady ? "100%" : $"{percentage}%";
-        _bossCheckText.color = isReady ? _portalReadyColor : Color.white;
-        if (_bossCheckShadow != null) _bossCheckShadow.text = _bossCheckText.text;
-    }
-}
     public void UpdateTorchUI(bool isActive)
     {
         if (_torchIconImage != null)

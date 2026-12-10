@@ -79443,81 +79443,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7114452621454828982, guid: 22257ab8ac365564b925dff5ddf4eda2, type: 3}
   m_PrefabInstance: {fileID: 571824646}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &572990472
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 572990473}
-  - component: {fileID: 572990475}
-  - component: {fileID: 572990474}
-  m_Layer: 5
-  m_Name: PortalIcon
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &572990473
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 572990472}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.28395, y: 0.28395, z: 0.28395}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1364773684}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -121, y: -119}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &572990474
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 572990472}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: ffe65825d1a27914f89d53591a30ec53, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &572990475
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 572990472}
-  m_CullTransparentMesh: 1
 --- !u!1001 &576718264
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -80291,12 +80216,21 @@ MonoBehaviour:
   _crystalCountShadow: {fileID: 1691366025}
   warningText: {fileID: 1132587429}
   _portalFillImage: {fileID: 271660193}
+  _portalIconTransform: {fileID: 0}
   _portalChargingColor: {r: 0.35, g: 0.78, b: 1, a: 1}
   _portalReadyColor: {r: 1, g: 0.85, b: 0.3, a: 1}
   _bossCheckText: {fileID: 463116148}
   _bossCheckShadow: {fileID: 529048806}
   _basePower: 15
   _bossRequiredPower: 25
+  _portalGlowImage: {fileID: 1859927506}
+  _portalPulseSpeed: 3.2
+  _portalPulseAmount: 0.08
+  _portalSweepSpeed: 1.25
+  _portalSweepPause: 0.25
+  _uiAudioSource: {fileID: 1757724615}
+  _portalReadySfx: {fileID: 8300000, guid: dd0a17c2e613f214489fb21ccc98bd58, type: 3}
+  _portalReadyVolume: 0.12
   _torchIconImage: {fileID: 491584039}
   _torchOnColor: {r: 1, g: 0.62, b: 0.26, a: 1}
   _torchOffColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.7}
@@ -166514,7 +166448,7 @@ RectTransform:
   - {fileID: 273562783}
   - {fileID: 761133846}
   - {fileID: 271660192}
-  - {fileID: 572990473}
+  - {fileID: 1859927505}
   - {fileID: 529048805}
   - {fileID: 463116147}
   m_Father: {fileID: 1703534437}
@@ -228634,6 +228568,81 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1260287739078018501, guid: 02371da1994f8f14fa00feceacc2f8cd, type: 3}
   m_PrefabInstance: {fileID: 1859590727}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1859927504
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1859927505}
+  - component: {fileID: 1859927507}
+  - component: {fileID: 1859927506}
+  m_Layer: 5
+  m_Name: PortalGlowArc
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1859927505
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859927504}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1364773684}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -121, y: -112}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1859927506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859927504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.4, g: 0.9490196, b: 1, a: 0.92156863}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: c6d7e1034f3614b41a1a55569b1b4669, type: 3}
+  m_Type: 3
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 0.18
+  m_FillClockwise: 1
+  m_FillOrigin: 2
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1859927507
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859927504}
+  m_CullTransparentMesh: 1
 --- !u!1001 &1860361286
 PrefabInstance:
   m_ObjectHideFlags: 0
