@@ -62,6 +62,7 @@ public class CombatManagerView : MonoBehaviour
     private EnemyViewModel _enemyViewModel;
     private CombatViewModel _combatViewModel;
     private PlayerViewModel _playerViewModel;
+    private CombatCanvasView _combatCanvasView;
 
     private bool _combatActive = false;
     private bool _wasPlayerTurn = true;
@@ -179,6 +180,8 @@ public class CombatManagerView : MonoBehaviour
         snapshot.Release();
 
         if (combatCanvas != null) combatCanvas.SetActive(true);
+        SetCombatButtonsVisible(true);
+
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
@@ -203,32 +206,50 @@ public class CombatManagerView : MonoBehaviour
 
     private void HandleTurnMessageChanged(string message)
     {
-        if (!_combatActive || combatCameraController == null || _combatViewModel == null) return;
+        if (!_combatActive || _combatViewModel == null) return;
         if (string.IsNullOrEmpty(message)) return;
 
         if (_combatViewModel.IsPlayerTurn)
         {
             _wasPlayerTurn = true;
             _waitingForBossTurn = false;
-            combatCameraController.GoToOverview();
+            SetCombatButtonsVisible(true);
+            if (combatCameraController != null) combatCameraController.GoToOverview();
         }
         else if (_wasPlayerTurn)
         {
             _wasPlayerTurn = false;
             _waitingForBossTurn = true;
-            combatCameraController.GoToAmanTurn();
+            SetCombatButtonsVisible(false);
+            if (combatCameraController != null) combatCameraController.GoToAmanTurn();
         }
         else if (_waitingForBossTurn)
         {
             _waitingForBossTurn = false;
-            combatCameraController.GoToBossTurn();
+            SetCombatButtonsVisible(false);
+            if (combatCameraController != null) combatCameraController.GoToBossTurn();
         }
     }
 
     private void HandleBossAttackAnim()
     {
-        if (!_combatActive || combatCameraController == null) return;
-        combatCameraController.GoToBossTurn();
+        if (!_combatActive) return;
+        SetCombatButtonsVisible(false);
+        if (combatCameraController != null) combatCameraController.GoToBossTurn();
+    }
+
+    private void SetCombatButtonsVisible(bool isVisible)
+    {
+        if (_combatCanvasView == null && combatCanvas != null)
+            _combatCanvasView = combatCanvas.GetComponentInChildren<CombatCanvasView>(true);
+
+        if (_combatCanvasView == null) return;
+
+        if (_combatCanvasView.attackButton != null)
+            _combatCanvasView.attackButton.gameObject.SetActive(isVisible);
+
+        if (_combatCanvasView.healButton != null)
+            _combatCanvasView.healButton.gameObject.SetActive(isVisible);
     }
 
     private void HandleBossDamaged(int newHealth)
